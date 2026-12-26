@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <title>Island Echoes 3D walk-through</title>
-<meta name="claude:search" content="A first-person 3D walk-through of the Island Echoes exhibition hall, a proposed show of Taiwanese love songs from the 1990s to the 2010s. Walk with an on-screen joystick on a phone or with WASD keys, look around by dragging, and jump to any zone. Dark and gold styling with a mini map.">
+<meta name="claude:search" content="A first-person 3D walk-through of the Island Echoes exhibition hall, a proposed show of Taiwanese love songs from the 1990s to the present. Walk with an on-screen joystick on a phone or with WASD keys, look around by dragging, and jump to any zone. Dark and gold styling with a mini map.">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Playfair+Display:ital,wght@1,800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--gold:#E3B04B;--g2:#F6D88E;--bg:#0E0C0B;--ink:#F2E8D5}
@@ -28,13 +28,31 @@ body.ov #joy,body.ov #ex,body.ov #dist{display:none}
 #ex{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));width:min(420px,calc(100% - 170px));margin-left:70px;background:#0E0C0Bee;border:1px solid var(--gold);border-radius:10px;padding:10px 12px;font-size:13px;display:none}
 #ex i{float:left;font-style:normal;width:30px;height:30px;border-radius:50%;background:var(--gold);color:#140F0B;font-weight:800;text-align:center;line-height:30px;margin-right:10px}
 #ex b{color:var(--g2)}
+#play{pointer-events:auto;font:800 13px Inter,sans-serif;background:transparent;color:var(--g2);border:1.5px solid var(--gold);border-radius:16px;padding:7px 12px;min-height:34px;white-space:nowrap}
+#hint{z-index:20;width:min(340px,calc(100% - 32px))}
+#hint .hb{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+#hint button.alt{background:transparent;color:var(--g2);border:1.5px solid var(--gold)}
+#tb{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));display:none;align-items:center;gap:8px;background:#0E0C0Bee;border:1px solid var(--gold);border-radius:26px;padding:6px 8px 6px 14px;max-width:calc(100% - 20px);z-index:15}
+#tb span{font-size:13px;font-weight:700;color:var(--g2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#tb button{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--gold);color:#140F0B;font:800 16px Inter,sans-serif;cursor:pointer}
+#tb button.x{background:transparent;color:var(--g2);border:1.5px solid var(--gold)}
+#tbar{position:fixed;left:0;top:0;height:3px;background:var(--gold);width:0;z-index:16;display:none}
+body.tour #joy,body.tour #jumps,body.tour #dist{display:none}
+body.tour #tb{display:flex}body.tour #tbar{display:block}
+body.tour #ex{bottom:calc(74px + env(safe-area-inset-bottom));margin-left:0;width:min(420px,calc(100% - 24px))}
+@media(max-width:560px){#top{gap:6px;padding:10px}#top h1{display:none}#zone{max-width:none;flex:1 1 auto;text-align:center;white-space:normal;overflow:visible;line-height:1.2;font-size:12px;padding:6px 8px}#mode,#play{flex:none}
+#jumps{display:grid;grid-template-columns:repeat(3,1fr);overflow:visible}#jumps button{min-height:40px;white-space:normal;line-height:1.15;padding:6px 4px}#joy{bottom:calc(120px + env(safe-area-inset-bottom))}#ex{bottom:calc(120px + env(safe-area-inset-bottom))}#map{top:100px}#dist{top:256px}#info{top:100px}
+#info{max-width:calc(100% - 112px);font-size:12px}
+#ex{width:calc(100% - 160px);margin-left:64px;font-size:12px}
+#joy{left:14px;width:110px;height:110px}#knob{left:33px;top:33px}
+#jumps button{font-size:12px}}
 </style></head><body>
-<div id="top"><h1>Island Echoes</h1><button id="mode">Overview</button><span id="zone">Loading…</span></div><div id="dist">0 m walked</div>
+<div id="top"><h1>Island Echoes</h1><button id="mode">Overview</button><button id="play">▶ Director</button><span id="zone">Loading…</span></div><div id="dist">0 m walked</div>
 <svg id="map" viewBox="-1 -1 19.1 38"></svg>
 <div id="info"></div><div id="ex"></div>
 <div id="joy"><div id="knob"></div></div>
-<div id="jumps"></div>
-<div id="hint"><b>Walk into Island Echoes</b><br><span id="prog">Loading the hall… 0%</span><br><small>Real scale: 17.1 × 36 m hall, 4.5 m ceiling, eye height 1.6 m, walking pace 1.4 m/s.<br>Phone: left circle to walk, drag to look. Computer: W A S D, drag to look.<br>Tap <b>Overview</b> to see the whole hall from above.</small><br><button id="go" disabled>Enter</button></div>
+<div id="jumps"></div><div id="tbar"></div><div id="tb"><span id="tcap">Director mode</span><button id="tpp" aria-label="Pause">❚❚</button><button id="tnx" aria-label="Next stop">▶▶</button><button id="tx" class="x" aria-label="Stop">✕</button></div>
+<div id="hint"><b>Walk into Island Echoes</b><br><span id="prog">Loading the hall… 0%</span><br><small>Real scale: 17.1 × 36 m hall, 4.5 m ceiling, eye height 1.6 m, walking pace 1.4 m/s.<br>Phone: left circle to walk, drag to look. Computer: W A S D, drag to look.<br>Tap <b>Overview</b> to see the whole hall from above, or <b>Director</b> to watch the whole route play by itself.</small><br><div class="hb"><button id="gotour" disabled>▶ Play the tour</button><button id="go" class="alt" disabled>Walk myself</button></div></div>
 <script src="three.min.js"></script>
 
 <script src="GLTFLoader.js"></script>
@@ -44,12 +62,12 @@ const SITE="../";
 const Z=[{id:"arrival",n:"Tickets & Press Play",x:[8.6,17.1],y:[0,12],p:[12.8,1.5],h:0,txt:"Pick up your numbered audio player and stamp card, then read the one question for the visit."},
 {id:"z90",n:"1990s · Cassette",x:[8.6,17.1],y:[12,24],p:[12.8,12.8],h:0,txt:"Walkmans, listening tables (tracks 01–03), the mixtape table and the lyric flip wall."},
 {id:"z00",n:"2000s · CD & MP3",x:[0,17.1],y:[24,36],p:[12.8,25],h:0.6,txt:"CD wall, album sofa, the MP3 station with our nine songs and the Generation Memory Map."},
-{id:"z10",n:"2010s · Stream",x:[0,8.5],y:[12,24],p:[4.3,23.2],h:3.14,txt:"Touch screens (tracks 07–09), playlist tablets and the Say-It-Plainly projection wall."},
+{id:"z10",n:"2010–Present · Stream",x:[0,8.5],y:[12,24],p:[4.3,23.2],h:3.14,txt:"Touch screens (tracks 07–09), playlist tablets and the Say-It-Plainly projection wall."},
 {id:"echo",n:"Echo Wall & shop",x:[0,8.5],y:[0,12],p:[4.3,11.4],h:3.14,txt:"Read other visitors' songs, leave your own, then return the player at the shop."}];
 const EX=[[1,"Guide desk","Pick up your numbered player and stamp card.",15.0,3.6],[2,"Lockers","Leave your bag and travel light.",10.3,4.8],[3,"Question wall","Read the one question for your visit.",9.6,9.0],
 [4,"Walkman case","Real 1990s players behind glass.",14.4,15.3],[5,"Listening tables","Tracks 01–03 on headphones: Listen to the Sea, Norwegian Wood, Blame It on the Moon.",10.9,17.6],[6,"Mixtape table","Write a tape card for someone, the 1990s way.",14.2,20.5],[7,"Lyric flip wall","Guess what a line means, then flip the card.",15.4,23.3],
-[8,"CD wall","Browse the albums our nine songs came from.",8.5,34.6],[9,"Album sofa","Play an album from track 1, the way CDs were made.",12.8,31.6],[10,"MP3 station","Pick and order the nine songs into your own playlist.",5.9,28.0],[11,"Memory Map","Put a sticker on the song you remember.",0.9,31.0],
-[12,"Touch screens","Tracks 07–09: Not Because the Weather Is Fine, How Have You Been?, I Like You.",5.8,20.2],[13,"Playlist tablets","Make a playlist and share it by QR.",6.6,15.6],[14,"Projection wall","Lines that say it plainly.",1.0,14.4],
+[8,"CD wall","Browse the albums our nine songs came from.",8.5,34.6],[9,"Album sofa","Play an album from track 1, the way CDs were made.",12.8,31.6],[10,"MP3 station","Pick and order the nine songs into your own playlist.",5.9,28.0],[11,"Memory Map","Put a sticker on the song you remember.",0.9,32.1],
+[12,"Touch screens","Tracks 07–09: Not Because the Weather Is Fine, How Have You Been?, Still Do.",5.8,20.2],[13,"Playlist tablets","Make a playlist and share it by QR.",6.6,15.6],[14,"Projection wall","Love lines from everyday life.",1.0,14.4],
 [15,"Echo Wall","Read other visitors' songs and pass one on.",1.0,9.0],[16,"Photo ring","Take a photo: #IslandEchoes",7.15,10.4],[17,"Shop","Return your player; take your mixtape card home.",5.8,2.0],
 [0,"Entrance","Huashan 1914 · East 2B. Timed entry every 15 minutes, 30 people per slot.",8.55,-3.0]];
 const ROUTE=[[9.3,-1.6],[9.3,1.5],[12.8,3.2],[12.8,9],[12.8,18],[12.8,27],[8.5,33],[4.3,27],[4.3,18],[4.3,9],[4.3,3.4],[7.8,1.6],[7.8,-1.6]];
@@ -97,9 +115,9 @@ const sp=new THREE.SpotLight(0xffe0a8,1.2,16,0.6,0.5,1.2);sp.position.set(8.55,6
 const solids=[];const ld=new THREE.GLTFLoader();
 const done=g=>{sc.add(g.scene);g.scene.traverse(o=>{if(o.isMesh){upgrade(o);const b=new THREE.Box3().setFromObject(o);const hgt=b.max.y-b.min.y;const thin=Math.min(b.max.x-b.min.x,b.max.z-b.min.z);
 o.castShadow=hgt>0.25&&!(o.material&&o.material.map&&thin<0.02);o.receiveShadow=true;if(hgt>0.3)solids.push(o);}});
-document.getElementById("prog").textContent="Ready.";document.getElementById("go").disabled=false;};
+document.getElementById("prog").textContent="Ready.";document.getElementById("go").disabled=false;document.getElementById("gotour").disabled=false;if(/[?&]tour=1/.test(location.search))startTour();};
 ld.load("hall.glb",done,e=>{if(e.total)document.getElementById("prog").textContent="Loading the hall… "+Math.round(e.loaded/e.total*100)+"%";},()=>{document.getElementById("prog").textContent="The model could not load. Reload the page to try again.";});
-document.getElementById("go").onclick=()=>{document.getElementById("hint").style.display="none";};
+document.getElementById("go").onclick=()=>{document.getElementById("hint").style.display="none";};document.getElementById("gotour").onclick=()=>startTour();
 // ---------- dimension labels (overview) ----------
 function label(t,x,y,z,s=1){const c=document.createElement("canvas");c.width=512;c.height=128;const g=c.getContext("2d");g.fillStyle="rgba(14,12,11,.85)";g.fillRect(0,0,512,128);g.fillStyle="#F6D88E";g.font="800 "+(t.length>14?44:60)+"px Inter,sans-serif";g.textAlign="center";g.textBaseline="middle";g.fillText(t,256,66);
 const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));sp.scale.set(8*s,2*s,1);sp.position.set(x,y,z);sp.renderOrder=9;return sp;}
@@ -118,11 +136,49 @@ map.innerHTML='<rect x="0" y="0" width="17.1" height="36" fill="none" stroke="#A
 let yaw=0,pitch=0.14,pos=new THREE.Vector3(8.55,1.6,9.2),walked=0;
 const jb=document.getElementById("jumps");
 jb.innerHTML='<button data-i="-1">Entrance</button>'+Z.map((z,i)=>`<button data-i="${i}">${z.n}</button>`).join('');
-jb.onclick=e=>{const i=+e.target.dataset.i;if(isNaN(i))return;setMode(false);if(i<0){pos.set(8.55,1.6,9.2);yaw=0;pitch=0.14;return;}else{const z=Z[i];pos.set(z.p[0],1.6,-z.p[1]);yaw=z.h;}pitch=-0.03;};
+jb.onclick=e=>{const i=+e.target.dataset.i;if(isNaN(i))return;stopTour();setMode(false);if(i<0){pos.set(8.55,1.6,9.2);yaw=0;pitch=0.14;return;}else{const z=Z[i];pos.set(z.p[0],1.6,-z.p[1]);yaw=z.h;}pitch=-0.03;};
 // ---------- overview ----------
 let ov=false,oth=0.7,oph=0.95,orad=52;const mb=document.getElementById("mode");
 function setMode(v){ov=v;document.body.classList.toggle("ov",v);mb.textContent=v?"Walk in":"Overview";ceil.visible=!v;dims.visible=v;}
-mb.onclick=()=>setMode(!ov);
+mb.onclick=()=>{stopTour();setMode(!ov);};
+// ---------- director mode ----------
+const TR=[[10.3,-7.6],[10.3,-2.0],[8.9,0.7],[12.8,0.7],[12.8,9],[12.8,18],[12.8,27],[9.8,27.6],[9.8,31.8],[3.2,31.8],[3.2,28.25],[4.0,28.25],[4.3,26.8],[4.3,18],[4.3,9],[4.7,7.0],[5.0,5.2],[8.0,3.6],[7.9,2.0],[7.4,1.2],[7.4,-1.8]];
+let TLOOP=0;for(let i=1;i<TR.length;i++)TLOOP+=Math.hypot(TR[i][0]-TR[i-1][0],TR[i][1]-TR[i-1][1]);
+const RS=[0];for(let i=1;i<TR.length;i++)RS.push(RS[i-1]+Math.hypot(TR[i][0]-TR[i-1][0],TR[i][1]-TR[i-1][1]));
+function rpt(s){s=Math.max(0,Math.min(TLOOP,s));let i=1;while(i<RS.length-1&&RS[i]<s)i++;const a=TR[i-1],b=TR[i],t=(s-RS[i-1])/((RS[i]-RS[i-1])||1);return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];}
+function proj(px,py){let best=1e9,bs=0;for(let i=1;i<TR.length;i++){const a=TR[i-1],b=TR[i],dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy;let t=((px-a[0])*dx+(py-a[1])*dy)/L;t=Math.max(0,Math.min(1,t));const d=Math.hypot(a[0]+dx*t-px,a[1]+dy*t-py);if(d<best){best=d;bs=RS[i-1]+t*Math.sqrt(L);}}return bs;}
+const VIEW={0:[8.6,-7.8,8.55,-0.5,2.7],1:[14.6,1.2,15.9,5.8,1.6],2:[9.9,1.8,10.3,5.2,1.2],3:[13.2,9.0,8.7,9.0,1.8],4:[12.2,15.3,15.4,15.3,1.0],5:[12.8,17.6,9.0,17.6,1.4],6:[12.5,20.5,15.4,20.5,0.8],7:[15.6,22.3,15.6,23.9,1.4],
+9:[12.8,27.4,12.8,32.0,0.7],8:[8.55,30.2,8.55,35.4,1.7],10:[5.9,25.6,5.9,29.2,1.0],11:[4.0,31.6,0.2,32.1,1.6],12:[3.4,20.65,0.3,20.65,1.5],13:[6.6,17.1,6.6,14.6,0.75],14:[4.3,14.4,0.2,14.4,1.6],15:[5.0,9.0,0.2,9.0,1.6],16:[7.15,7.8,7.15,11.6,1.4],17:[6.8,1.1,3.1,2.0,1.6]};
+const STOPS=EX.map(e=>{const v=VIEW[e[0]];return {e,v,s:e[0]===0?0:Math.min(TLOOP-0.3,Math.max(0.3,proj(v[0],v[1])))};}).sort((a,b)=>a.s-b.s);
+const TSPD=1.5,TWAIT=4.5,TAPP=1.3;let tour=null;const tcap=document.getElementById("tcap"),tpp=document.getElementById("tpp"),tbar=document.getElementById("tbar");
+function yawTo(dx,dy){return Math.atan2(-dx,dy);}
+function angLerp(a,b,k){let d=b-a;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return a+d*k;}
+function startTour(){document.getElementById("hint").style.display="none";setMode(false);tour={s:0,next:0,wait:0,paused:false,stop:null,ph:0,k:0};const p=rpt(0);pos.set(p[0],1.6,-p[1]);const q=rpt(2);yaw=yawTo(q[0]-p[0],q[1]-p[1]);pitch=-0.04;document.body.classList.add("tour");tpp.textContent="❚❚";tcap.textContent="Director mode · starting at the entrance";}
+function stopTour(){if(!tour)return;tour=null;document.body.classList.remove("tour");curE=undefined;}
+document.getElementById("play").onclick=()=>tour?stopTour():startTour();
+tpp.onclick=()=>{if(!tour)return;tour.paused=!tour.paused;tpp.textContent=tour.paused?"▶":"❚❚";};
+document.getElementById("tnx").onclick=()=>{if(!tour)return;if(tour.stop){tour.ph=0;tour.stop=null;tour.k=0;tour.next++;}const st=STOPS[tour.next];if(st){tour.s=st.s;tour.stop=st;tour.ph=1;tour.k=0;}};
+document.getElementById("tx").onclick=()=>stopTour();
+window.__tour={stops:STOPS.map(x=>x.e[1]),go(k){startTour();const st=STOPS[k];tour.next=k;tour.s=st.s;tour.stop=st;tour.ph=2;tour.k=1;tour.wait=999;const v=st.v;yaw=yawTo(v[2]-v[0],v[3]-v[1]);pitch=Math.atan2(v[4]-1.6,Math.hypot(v[2]-v[0],v[3]-v[1]));},
+probe(){const out=[];for(let s=0;s<=TLOOP;s+=0.25){const p=rpt(s);let m=9;for(const h of [0.5,1.2,1.6])for(let a=0;a<8;a++){const d=new THREE.Vector3(Math.cos(a*Math.PI/4),0,Math.sin(a*Math.PI/4));ray.set(new THREE.Vector3(p[0],h,-p[1]),d);ray.far=2;const hit=ray.intersectObjects(solids,false)[0];if(hit)m=Math.min(m,hit.distance);}out.push([+s.toFixed(2),+p[0].toFixed(2),+p[1].toFixed(2),+m.toFixed(2)]);}return out;},
+ov(){stopTour();setMode(true);},near(pts){return pts.map(([x,y])=>{const r=[];for(const h of [0.5,1.2,1.6])for(let a=0;a<8;a++){const d=new THREE.Vector3(Math.cos(a*Math.PI/4),0,Math.sin(a*Math.PI/4));ray.set(new THREE.Vector3(x,h,-y),d);ray.far=0.6;const hit=ray.intersectObjects(solids,false)[0];if(hit){const b=new THREE.Box3().setFromObject(hit.object);r.push(hit.object.name+"@"+h+":"+hit.distance.toFixed(2)+" box x"+b.min.x.toFixed(1)+"-"+b.max.x.toFixed(1)+" y"+(-b.max.z).toFixed(1)+"-"+(-b.min.z).toFixed(1));}}return [x,y,[...new Set(r)].slice(0,4)];});}};
+function tourStep(dt){const T=tour;let ly=null,lp=-0.04,px,py;
+ // phases: 0 walk route, 1 step to viewpoint, 2 hold, 3 step back
+ if(!T.paused){
+  if(T.ph===0){const st=STOPS[T.next];const lim=st?st.s:TLOOP;T.s=Math.min(lim,T.s+TSPD*dt);
+   if(st&&T.s>=st.s-1e-3){T.stop=st;T.ph=1;T.k=0;}else if(!st&&T.s>=TLOOP-1e-3){stopTour();return;}}
+  else if(T.ph===1){const a=rpt(T.s),v=T.stop.v,L=Math.max(0.3,Math.hypot(v[0]-a[0],v[1]-a[1]));T.k=Math.min(1,T.k+dt*TAPP/L);if(T.k>=1){T.ph=2;T.wait=TWAIT;}}
+  else if(T.ph===2){T.wait-=dt;if(T.wait<=0){T.ph=3;}}
+  else if(T.ph===3){const a=rpt(T.s),v=T.stop.v,L=Math.max(0.3,Math.hypot(v[0]-a[0],v[1]-a[1]));T.k=Math.max(0,T.k-dt*TAPP/L);if(T.k<=0){T.ph=0;T.stop=null;T.next++;}}}
+ const a=rpt(T.s);
+ if(T.stop){const v=T.stop.v,e=(1-Math.cos(Math.PI*T.k))/2;px=a[0]+(v[0]-a[0])*e;py=a[1]+(v[1]-a[1])*e;
+  if(T.ph===3&&T.k<0.5){const q=rpt(T.s+2.2);ly=yawTo(q[0]-px,q[1]-py);}else{ly=yawTo(v[2]-px,v[3]-py);lp=Math.atan2(v[4]-1.6,Math.hypot(v[2]-px,v[3]-py));}}
+ else{px=a[0];py=a[1];const q=rpt(T.s+2.2);if(Math.hypot(q[0]-px,q[1]-py)>0.2)ly=yawTo(q[0]-px,q[1]-py);}
+ pos.set(px,1.6,-py);
+ if(ly!==null)yaw=angLerp(yaw,ly,Math.min(1,dt*2.4));pitch+=(lp-pitch)*Math.min(1,dt*2.4);
+ const ex=document.getElementById("ex");if(T.stop&&T.ph>=1&&!(T.ph===3&&T.k<0.5)){const e=T.stop.e;if(curE!==e){curE=e;ex.style.display="block";ex.innerHTML=`<i>${e[0]||"▲"}</i><div><b>${e[1]}</b><br>${e[2]}</div>`;}}else if(curE){curE=null;ex.style.display="none";}
+ const n=STOPS.length,k=T.stop?STOPS.indexOf(T.stop)+1:T.next+1;tcap.textContent=T.paused?"Paused":(T.stop?`${k}/${n} · ${T.stop.e[1]}`:`Walking to ${k}/${n}`);
+ tbar.style.width=(T.s/TLOOP*100)+"%";}
 // ---------- input ----------
 const keys={};addEventListener("keydown",e=>keys[e.key.toLowerCase()]=1);addEventListener("keyup",e=>keys[e.key.toLowerCase()]=0);
 let jx=0,jy=0,jid=null,lid=null,lx=0,ly=0,pinch=null;const joy=document.getElementById("joy"),knob=document.getElementById("knob");const touches={};
@@ -137,21 +193,21 @@ function up(e){for(const t of (e.changedTouches||[e])){const id=t.identifier??"m
 for(const el of [cv,joy]){el.addEventListener("touchstart",down,{passive:false});el.addEventListener("touchmove",move,{passive:false});el.addEventListener("touchend",up);el.addEventListener("touchcancel",up);}
 cv.addEventListener("mousedown",down);addEventListener("mousemove",e=>{if(lid==="m")move(e)});addEventListener("mouseup",up);
 cv.addEventListener("wheel",e=>{if(ov){orad=Math.max(14,Math.min(90,orad*(1+e.deltaY*0.001)));e.preventDefault();}},{passive:false});
-addEventListener("resize",()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();r.setSize(innerWidth,innerHeight);});
+function fitFov(){cam.fov=innerWidth<innerHeight?80:68;}fitFov();addEventListener("resize",()=>{fitFov();cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();r.setSize(innerWidth,innerHeight);});
 const ray=new THREE.Raycaster();const info=document.getElementById("info"),zl=document.getElementById("zone"),me=document.getElementById("me"),dist=document.getElementById("dist");let cur=null,curE=null;
 function blocked(dir){for(const h of [0.35,1.2]){ray.set(new THREE.Vector3(pos.x,h,pos.z),dir);ray.far=0.4;if(ray.intersectObjects(solids,false).length)return true;}return false;}
 let last=performance.now();
 function loop(t){const dt=Math.min(0.05,(t-last)/1000);last=t;
 if(ov){const c=new THREE.Vector3(8.55,0,-16);cam.position.set(c.x+orad*Math.sin(oph)*Math.sin(oth),orad*Math.cos(oph)+2,c.z+orad*Math.sin(oph)*Math.cos(oth));cam.lookAt(c);
  me.setAttribute("cx",pos.x);me.setAttribute("cy",36+pos.z);r.render(sc,cam);requestAnimationFrame(loop);return;}
-let f=-jy,s=jx;if(keys.w||keys.arrowup)f=1;if(keys.s||keys.arrowdown)f=-1;if(keys.a)s=-1;if(keys.d)s=1;if(keys.arrowleft)yaw+=1.8*dt;if(keys.arrowright)yaw-=1.8*dt;
+if(tour)tourStep(dt);let f=tour?0:-jy,s=tour?0:jx;if(tour){keys.w=keys.s=keys.a=keys.d=0;}if(keys.w||keys.arrowup)f=1;if(keys.s||keys.arrowdown)f=-1;if(keys.a)s=-1;if(keys.d)s=1;if(keys.arrowleft)yaw+=1.8*dt;if(keys.arrowright)yaw-=1.8*dt;
 if(f||s){const sp=1.4*dt*(keys.shift?2:1);const fw=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),rt=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));const mv=fw.multiplyScalar(f).add(rt.multiplyScalar(s));if(mv.length()>1)mv.normalize();
 const p0=pos.clone();for(const ax of [new THREE.Vector3(mv.x,0,0),new THREE.Vector3(0,0,mv.z)]){if(ax.length()<1e-3)continue;const dir=ax.clone().normalize();if(!blocked(dir))pos.addScaledVector(ax,sp);}
 pos.x=Math.max(-3.5,Math.min(20.5,pos.x));pos.z=Math.max(-36,Math.min(9.5,pos.z));walked+=pos.distanceTo(p0);dist.textContent=Math.round(walked)+" m walked";}
 cam.position.copy(pos);cam.position.y=1.6+Math.sin(walked*5.5)*0.015;cam.rotation.set(0,0,0);cam.rotateY(yaw);cam.rotateX(pitch);
 const bx=pos.x,by=-pos.z;const z=Z.find(z=>bx>=z.x[0]&&bx<=z.x[1]&&by>=z.y[0]&&by<=z.y[1]);
 let ne=null,nd=2.2;for(const e of EX){const d=Math.hypot(bx-e[3],by-e[4]);if(d<nd){nd=d;ne=e;}}
-if(ne!==curE){curE=ne;const ex=document.getElementById("ex");if(ne){ex.style.display="block";ex.innerHTML=`<i>${ne[0]||"▲"}</i><div><b>${ne[1]}</b><br>${ne[2]}</div>`;}else ex.style.display="none";}
+if(!tour&&ne!==curE){curE=ne;const ex=document.getElementById("ex");if(ne){ex.style.display="block";ex.innerHTML=`<i>${ne[0]||"▲"}</i><div><b>${ne[1]}</b><br>${ne[2]}</div>`;}else ex.style.display="none";}
 if(z!==cur){cur=z;zl.textContent=z?z.n:(by<0?"Outside · Entrance":"Corridor");
 if(z){info.style.display="block";info.innerHTML=`<b>${z.n}</b> · ${((z.x[1]-z.x[0])*(z.y[1]-z.y[0])).toFixed(0)} m²<br>${z.txt}<br><a href="${SITE}#${z.id}" target="_blank" rel="noopener">Music notes &amp; lyric analysis →</a>`;}else info.style.display="none";
 [...jb.children].forEach(b=>b.classList.toggle("on",!!z&&+b.dataset.i===Z.indexOf(z)));}
